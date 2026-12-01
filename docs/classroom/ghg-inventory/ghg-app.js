@@ -273,14 +273,14 @@
   var intro = CK.intro({
     key: 'ccrl-ghg-intro-seen',
     pages: [
-      { kicker: T('탄소 가계부', 'A carbon ledger'), title: T('온실가스 인벤토리', 'The greenhouse gas inventory'),
-        text: T('가계부에 수입과 지출을 적듯, 나라와 기업은 해마다 어디서 온실가스가 얼마나 나왔는지 장부에 적습니다. 모든 나라가 같은 방법(IPCC 지침)으로 계산해 유엔에 보고합니다.', 'Just as a household keeps a ledger, countries and companies record every year how much greenhouse gas came from where — calculated the same way everywhere (IPCC Guidelines) and reported to the UN.') },
-      { kicker: T('기본 공식', 'The basic formula'), title: T('활동자료 × 배출계수', 'Activity × emission factor'),
-        text: T('경유 1 L를 태우면 CO₂ 약 <b>2.6 kg</b>이 나옵니다. 1년에 쓴 양(활동자료)에 단위당 배출량(배출계수)을 곱하면 배출량이 됩니다.', 'Burning 1 litre of diesel releases about <b>2.6 kg</b> of CO₂. Multiply what you used in a year (activity data) by the emission per unit (emission factor).') },
-      { kicker: T('같은 1 kg, 다른 무게', 'Same kilogram, different weight'), title: T('지구온난화지수 (GWP)', 'Global warming potential'),
-        text: T('메탄 1 kg은 100년 동안 CO₂ 약 <b>28 kg</b>, 20년만 보면 약 <b>80 kg</b>만큼 지구를 데웁니다. 그래서 모든 가스를 CO₂로 환산해 더합니다.', 'Over 100 years, 1 kg of methane warms like about <b>28 kg</b> of CO₂ — over 20 years, about <b>80 kg</b>. So every gas is converted to CO₂-equivalents and added up.') },
-      { kicker: 'CCRL Classroom', title: T('직접 계산해 보세요', 'Calculate it yourself'),
-        text: T('캠퍼스, 가정, 공장, 농가의 장부를 펼쳐 어디서 가장 많이 나오는지, 어떤 조치가 가장 효과적인지 찾아보세요.', 'Open the ledgers of a campus, a home, a factory and a farm. Find the biggest sources and the most effective measures.') }
+      { kicker: T('배출량 산정의 기초', 'Emissions accounting basics'), title: T('온실가스 인벤토리', 'The greenhouse gas inventory'),
+        text: T('온실가스 인벤토리는 온실가스를 어디에서 얼마나 배출하고 흡수했는지 정리한 자료입니다. 국가뿐 아니라 기업과 기관도 작성합니다. 국가 인벤토리는 IPCC 지침에 따라 산정해 유엔에 제출합니다.', 'A greenhouse gas inventory records where greenhouse gases are emitted and removed, and in what amounts. Countries, companies and other organisations prepare inventories. National inventories follow IPCC Guidelines and are submitted to the UN.') },
+      { kicker: T('기본 공식', 'The basic formula'), title: T('활동자료 × 배출계수', 'Activity data × emission factor'),
+        text: T('경유 1 L를 태우면 CO₂가 약 <b>2.6 kg</b> 배출됩니다. 배출량은 연료 사용량과 같은 활동자료에 단위당 배출량인 배출계수를 곱해 구합니다.', 'Burning 1 litre of diesel releases about <b>2.6 kg</b> of CO₂. To calculate emissions, multiply activity data, such as fuel use, by an emission factor, which gives the emissions per unit of activity.') },
+      { kicker: T('가스마다 다른 온난화 효과', 'Different gases, different effects'), title: T('지구온난화지수 (GWP)', 'Global warming potential (GWP)'),
+        text: T('메탄 1 kg의 온난화 효과는 100년 기준으로 CO₂ 약 <b>28 kg</b>, 20년 기준으로 약 <b>80 kg</b>에 해당합니다. 이처럼 가스마다 온난화 효과가 다르므로, 배출량을 CO₂로 환산해 합산합니다.', 'The warming effect of 1 kg of methane is equivalent to that of about <b>28 kg</b> of CO₂ over 100 years, or about <b>80 kg</b> over 20 years. Because the effect differs by gas, emissions are converted to CO₂ equivalents before they are added up.') },
+      { kicker: 'CCRL Classroom', title: T('온실가스 배출량 계산하기', 'Calculate greenhouse gas emissions'),
+        text: T('캠퍼스, 가정, 공장, 농가의 온실가스 배출량을 계산해 보세요. 배출량이 가장 많은 항목을 찾고, 감축 조치의 효과도 비교할 수 있습니다.', 'Calculate the greenhouse gas emissions of a campus, a home, a factory and a farm. Find the largest sources and compare the effects of reduction measures.') }
     ],
     draw: function (c, w, h, t, dt, page) {
       if (page !== iCur) { iPrev = iCur; iCur = page; iSwitch = t; }

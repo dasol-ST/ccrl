@@ -5,23 +5,23 @@
   'use strict';
   var T = window.PL.T;
   var PAGES = [
-    { kicker: T('1952년 12월 5일 · 런던', '5 December 1952 · London'), title: T('안개가 내려앉은 도시', 'A city under fog'),
-      text: T('차갑고 바람 한 점 없는 겨울이었습니다. 집집마다 석탄 난로를 피웠고, 발전소와 공장 굴뚝에서도 연기가 쉬지 않고 솟아올랐습니다.',
-        'It was a cold winter with no wind at all. Every house burned coal on its fires, and power stations and factories kept their chimneys smoking day and night.'), smog: 0.28, lid: 0, clear: 0 },
-    { kicker: T('보이지 않는 뚜껑', 'An invisible lid'), title: T('연기가 갇히다', 'The smoke is trapped'),
-      text: T('차가운 지면 공기 위를 따뜻한 공기층, 곧 역전층이 뚜껑처럼 덮었습니다. 위로 흩어지지 못한 연기는 안개와 뒤섞여 누런 스모그가 되었고, 몇 m 앞도 보이지 않을 만큼 도시를 뒤덮었습니다.',
-        'A layer of warm air settled over the cold air at the ground like a lid: a temperature inversion. Unable to rise and spread, the smoke mixed with the fog into a yellow smog so thick that people could not see a few metres ahead.'), smog: 0.6, lid: 1, clear: 0,
+    { kicker: T('1952년 12월 5일 · 런던', '5 December 1952 · London'), title: T('안개에 덮인 도시', 'A city under fog'),
+      text: T('날씨가 춥고 바람도 약했습니다. 많은 가정에서 석탄으로 난방을 했고, 발전소와 공장의 굴뚝에서도 연기가 계속 나왔습니다.',
+        'The weather was cold and the wind was light. Many homes burned coal for heating, while smoke also poured from the chimneys of power stations and factories.'), smog: 0.28, lid: 0, clear: 0 },
+    { kicker: T('기온역전', 'Temperature inversion'), title: T('지면 가까이에 갇힌 연기', 'Smoke trapped near the ground'),
+      text: T('지면 부근의 찬 공기 위에 따뜻한 공기가 자리 잡으면서 역전층이 생겼습니다. 역전층 때문에 위로 퍼지지 못한 연기가 안개와 섞여 짙은 스모그가 되었고, 몇 m 앞도 보기 어려운 곳이 많았습니다.',
+        'Warm air lay above the cold air near the ground, forming a temperature inversion. The inversion kept the smoke from spreading upwards. It mixed with the fog to form thick smog, and in many places it was hard to see more than a few metres ahead.'), smog: 0.6, lid: 1, clear: 0,
       photo: { src: 'media/smog-nelson-1952.jpg', alt: T('짙은 스모그 속에 희미하게 보이는 트래펄가 광장의 넬슨 기념탑과 가스등', "Nelson's Column and a gas lamp in Trafalgar Square, faint in thick smog"),
         cap: T('1952년 12월, 스모그에 잠긴 트래펄가 광장의 넬슨 기념탑. 사진 N T Stobbs (Geograph), <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>', 'Nelson’s Column in Trafalgar Square during the smog, December 1952. Photo: N T Stobbs (Geograph), <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>') } },
-    { kicker: T('12월 9일, 바람이 불어오기까지', 'Until the wind returned on 9 December'), title: T('런던 대스모그', 'The Great Smog of London'),
-      text: T('당시 약 4,000명, 이후 연구에서는 1만 명이 넘는 사람이 이 스모그로 목숨을 잃은 것으로 추정됩니다. 이 사건은 1956년 영국 대기청정법(Clean Air Act)이 만들어지는 계기가 되었습니다.',
-        'About 4,000 deaths were counted at the time; later studies put the toll at more than 10,000. The disaster led to the UK Clean Air Act of 1956.'), smog: 0.82, lid: 1, clear: 0,
+    { kicker: T('1952년 12월 5–9일', '5–9 December 1952'), title: T('런던 대스모그', 'The Great Smog of London'),
+      text: T('당시에는 이 스모그로 약 4,000명이 숨진 것으로 추정했지만, 이후 연구에서는 사망자가 1만 명을 넘는 것으로 추정했습니다. 이 사건은 1956년 영국에서 대기청정법(Clean Air Act)을 제정하는 계기가 되었습니다.',
+        'At the time, the smog was estimated to have caused about 4,000 deaths. Later studies put the toll at more than 10,000. The disaster helped bring about the UK Clean Air Act of 1956.'), smog: 0.82, lid: 1, clear: 0,
       photo: { src: 'media/smog-mortality-1952.jpg', alt: T('1952년 12월 스모그 기간에 런던의 주간 사망자 수가 평소 약 2,000명에서 4,700명 가까이 치솟은 그래프', 'Chart: weekly deaths in London jumped from about 2,000 to nearly 4,700 during the December 1952 smog'),
         cap: T('런던의 주간 사망자 수(실선 1952/53년, 점선 전년). 스모그 직후 약 4,000명, 이후 몇 달 동안 약 8,000명이 더 늘었습니다. 영국 대기오염위원회 중간 보고서(1953), 퍼블릭 도메인',
           'Weekly deaths in Greater London (solid 1952/53, dashed the year before): about 4,000 extra deaths right after the smog and about 8,000 more over the following months. Committee on Air Pollution, Interim Report (1953), public domain'), wide: true } },
     { kicker: 'CCRL Classroom', title: T('굴뚝 연기와 대기 안정도', 'Stack plumes and atmospheric stability'),
-      text: T('같은 굴뚝이라도 대기의 상태에 따라 연기는 하늘로 흩어지기도, 사람들 곁으로 내려오기도 합니다. 기온의 연직 분포를 바꿔 가며 그 차이를 직접 확인해 보세요.',
-        'From the same chimney, smoke can scatter into the sky or come down among people, depending on the state of the atmosphere. Change the temperature profile and see the difference for yourself.'), smog: 0.12, lid: 0, clear: 1, last: true }
+      text: T('같은 굴뚝에서 나온 연기라도 대기 안정도에 따라 위아래로 넓게 퍼지거나 지면 가까이 내려올 수 있습니다. 높이에 따른 기온 분포를 바꿔 가며 연기가 퍼지는 모습을 비교해 보세요.',
+        'Depending on atmospheric stability, smoke from the same chimney can spread widely up and down or be carried down towards the ground. Change the temperature profile and compare how the smoke spreads.'), smog: 0.12, lid: 0, clear: 1, last: true }
   ];
   // shown on every new visit; not repeated within the same tab session (reloads, language switch)
   var KEY = 'ccrl-plume-intro-seen';
@@ -95,9 +95,9 @@
       c.strokeStyle = 'rgba(240,180,115,' + 0.9 * la + ')'; c.setLineDash([8, 6]); c.lineWidth = 1.6;
       c.beginPath(); c.moveTo(0, ly); c.lineTo(W, ly); c.stroke(); c.setLineDash([]);
       c.font = '700 15px "Gowun Batang", Georgia, serif'; c.textAlign = 'left';
-      var lw = c.measureText(T('역전층 — 따뜻한 공기의 뚜껑', 'Inversion: a lid of warm air')).width;
+      var lw = c.measureText(T('역전층: 찬 공기 위의 따뜻한 공기', 'Inversion: warm air above cold air')).width;
       c.fillStyle = 'rgba(28,20,14,' + 0.62 * la + ')'; c.beginPath(); if (c.roundRect) c.roundRect(14, ly - 32, lw + 20, 26, 4); else c.rect(14, ly - 32, lw + 20, 26); c.fill();
-      c.fillStyle = 'rgba(255,214,160,' + la + ')'; c.fillText(T('역전층 — 따뜻한 공기의 뚜껑', 'Inversion: a lid of warm air'), 24, ly - 10);
+      c.fillStyle = 'rgba(255,214,160,' + la + ')'; c.fillText(T('역전층: 찬 공기 위의 따뜻한 공기', 'Inversion: warm air above cold air'), 24, ly - 10);
     }
     // keep the card legible: darken the lower left, then grain + vignette
     var dg = c.createLinearGradient(0, H * 0.4, 0, H); dg.addColorStop(0, 'rgba(10,8,6,0)'); dg.addColorStop(1, 'rgba(10,8,6,.45)');

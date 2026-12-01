@@ -281,21 +281,21 @@
   var intro = CK.intro({
     key: 'ccrl-carbon-intro-seen',
     pages: [
-      { kicker: T('2015년 12월 · 파리', 'December 2015 · Paris'), title: T('1.5 °C라는 약속', 'A promise of 1.5 °C'),
-        text: T('195개국이 지구 기온 상승을 산업화 이전보다 2 °C보다 훨씬 낮게, 가능하면 <b>1.5 °C</b>로 억제하자고 약속했습니다. 파리협정입니다.', '195 countries agreed to keep global warming well below 2 °C above pre-industrial levels and to pursue <b>1.5 °C</b>: the Paris Agreement.') },
-      { kicker: T('대기는 욕조와 같습니다', 'The atmosphere is a bathtub'), title: T('쌓이는 CO₂', 'CO₂ builds up'),
-        text: T('CO₂는 대기에 수백 년 동안 남아 계속 쌓입니다. 그래서 기온은 해마다의 배출량이 아니라 <b>지금까지 쌓인 총량</b>에 비례해 오릅니다. 수도꼭지를 잠그기 전까지 물은 계속 차오릅니다.', 'CO₂ stays in the air for centuries and keeps accumulating, so warming follows the <b>total amount emitted</b>, not one year’s emissions. Until the tap is closed, the water keeps rising.') },
-      { kicker: T('2026년 1월 기준', 'As of January 2026'), title: T('남은 예산, 약 3년', 'About three years left'),
-        text: T('1.5 °C(50% 확률)까지 남은 CO₂는 약 <b>1,300억 톤</b>입니다. 세계는 1년에 약 420억 톤을 배출하므로, 지금 속도라면 약 3년 만에 바닥납니다.', 'The CO₂ left for 1.5 °C (50% likelihood) is about <b>130 billion tonnes</b>. The world emits about 42 billion tonnes a year, so at today’s rate it runs out in about three years.') },
+      { kicker: T('2015년 12월 · 파리', 'December 2015 · Paris'), title: T('파리협정과 1.5 °C 목표', 'The Paris Agreement and the 1.5 °C goal'),
+        text: T('195개국은 지구 평균기온 상승 폭을 산업화 이전 대비 2 °C보다 훨씬 낮게 유지하고, <b>1.5 °C</b>로 제한하기 위해 노력하기로 합의했습니다.', '195 countries agreed to keep the rise in global average temperature well below 2 °C above pre-industrial levels and to pursue efforts to limit it to <b>1.5 °C</b>.') },
+      { kicker: T('누적 배출량과 기온', 'Cumulative emissions and temperature'), title: T('기온을 좌우하는 누적 배출량', 'Why total emissions matter'),
+        text: T('배출된 CO₂의 일부는 수백 년 넘게 대기에 남습니다. CO₂로 인한 기온 상승은 한 해의 배출량보다 <b>지금까지의 누적 배출량</b>에 거의 비례합니다. 욕조에 물이 차오르듯, 누적 배출량은 순배출이 0이 될 때까지 계속 늘어납니다.', 'Some of the CO₂ we emit stays in the air for centuries. The warming it causes is nearly proportional to <b>total emissions to date</b>, rather than to emissions in any one year. Like water filling a bathtub, the total keeps rising until net emissions reach zero.') },
+      { kicker: T('2026년 초 기준', 'As of the start of 2026'), title: T('1.5 °C까지 남은 탄소예산', 'The remaining budget for 1.5 °C'),
+        text: T('기온 상승을 1.5 °C로 제한할 확률이 50%가 되려면, 앞으로 배출할 수 있는 CO₂는 약 <b>1,300억 톤</b>입니다. 지금처럼 해마다 약 420억 톤을 배출하면 약 3년 만에 모두 소진됩니다.', 'For a 50% chance of limiting warming to 1.5 °C, about <b>130 billion tonnes</b> of CO₂ can still be emitted. At the current rate of about 42 billion tonnes a year, this budget would be used up in about three years.') },
       { kicker: 'CCRL Classroom', title: T('탄소예산과 배출 경로', 'Carbon budget and emission pathways'),
-        text: T('언제부터, 얼마나 빨리 줄이느냐에 따라 우리가 맞을 기온이 달라집니다. 배출 경로를 직접 그려 보고 폭염과 폭우가 얼마나 잦아지는지 확인해 보세요.', 'When and how fast we cut decides how warm the world becomes. Draw a pathway and see how much more often heatwaves and downpours come.') }
+        text: T('CO₂ 배출을 언제부터 얼마나 빠르게 줄이느냐에 따라 미래의 기온이 달라집니다. 배출 경로를 바꿔 가며 기온과 폭염·폭우의 빈도가 어떻게 달라지는지 확인해 보세요.', 'Future warming depends on when CO₂ emissions start to fall and how quickly. Change the emission pathway and see how temperature and the frequency of extreme heat and heavy rain respond.') }
     ],
     resize: function (w, h) { iDpr = Math.min(2, devicePixelRatio || 1); iScene.layout(w, h, iDpr); },
     draw: function (c, w, h, t, dt, page) {
       var p = M.RCB[50], budgets = [1.5, 1.7, 2.0].map(function (d) { return { deg: d, val: p[d], label: d.toFixed(1) + ' °C' }; });
       var cum = page === 0 ? 0 : page === 1 ? (t * 60) % 1300 : page === 2 ? Math.min(130, (t % 6) * 42) : 0;
       var temp = page === 0 ? 1.1 : page === 3 ? 1.4 : 1.37 + 0.5434 * cum / 1000;
-      iScene.draw(c, { impacts: w >= 700, T: temp, year: page === 0 ? 2015 : 2026 + Math.floor(cum / 42), cum: cum, budgets: budgets, top: 1300, t: t, dt: dt, motion: true,
+      iScene.draw(c, { impacts: false, T: temp, year: page === 0 ? 2015 : 2026 + Math.floor(cum / 42), cum: cum, budgets: budgets, top: 1300, t: t, dt: dt, motion: true,
         tankTitle: T('남은 탄소예산', 'Remaining budget'), cumLabel: Math.round(cum) + ' GtCO₂', cumSub: T('2026년부터 누적', 'cumulative since 2026') });
       c.fillStyle = 'rgba(8,16,22,.18)'; c.fillRect(0, 0, w, h);
     },

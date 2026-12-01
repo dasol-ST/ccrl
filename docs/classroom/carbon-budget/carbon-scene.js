@@ -86,6 +86,15 @@
       c.textAlign = 'left'; c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '500 ' + Math.round(10 * big) + F;
       c.fillText(T('얼마나 자주 오는지 · 전 지구 육지 · IPCC AR6', 'How often · global land · IPCC AR6'), x + pad, y + ch - 10 * big);
     }
+    // break a label at spaces so it fits the narrow tank panel (phones)
+    function wrapLabel(c, text, max) {
+      var lines = [];
+      String(text).split(' ').forEach(function (word) {
+        var joined = lines.length ? lines[lines.length - 1] + ' ' + word : word;
+        if (lines.length && c.measureText(joined).width <= max) lines[lines.length - 1] = joined; else lines.push(word);
+      });
+      return lines;
+    }
     // o: {T, year, cum, budgets:[{deg,val}], top, t, ser (model warming from serY0, optional), serY0, tankTitle, cumLabel, cumSub}
     S.draw = function (c, o) {
       var w = S.w, h = S.h, cw = S.cw;
@@ -102,12 +111,15 @@
       if (o.ser) drawStripes(c, o, h - sh, sh);
       if (o.impacts !== false) drawImpacts(c, o, h - sh - (o.ser ? 16 : 12));
       // ---- bathtub (tank) ----
-      var tx0 = cw + 16, tw = w - cw - 32, ty0 = 28, th = h - 64;
+      var TITLE = '700 12px Pretendard Variable, Pretendard, sans-serif', SUB = '11px Pretendard Variable, Pretendard, sans-serif', LH = 13;
+      c.font = TITLE; var titleL = wrapLabel(c, o.tankTitle, w - cw - 6);
+      c.font = SUB; var subL = wrapLabel(c, o.cumSub, w - cw - 6), subH = LH * (subL.length - 1);
+      var tx0 = cw + 16, tw = w - cw - 32, ty0 = 28 + LH * (titleL.length - 1), th = h - 36 - subH - ty0;
       var bg = c.createLinearGradient(cw, 0, w, 0); bg.addColorStop(0, '#e9eff1'); bg.addColorStop(1, '#f6f9fa');
       c.fillStyle = bg; c.fillRect(cw, 0, w - cw, h);
       c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(cw, 0, 1, h);
-      c.fillStyle = '#18232b'; c.font = '700 12px Pretendard Variable, Pretendard, sans-serif'; c.textAlign = 'center';
-      c.fillText(o.tankTitle, tx0 + tw / 2, 18);
+      c.fillStyle = '#18232b'; c.font = TITLE; c.textAlign = 'center';
+      titleL.forEach(function (s, i) { c.fillText(s, tx0 + tw / 2, 18 + LH * i); });
       var glass = c.createLinearGradient(tx0, 0, tx0 + tw, 0); glass.addColorStop(0, 'rgba(255,255,255,.9)'); glass.addColorStop(0.5, 'rgba(232,241,244,.7)'); glass.addColorStop(1, 'rgba(210,224,230,.8)');
       c.fillStyle = glass; rrect(c, tx0, ty0, tw, th, 6); c.fill();
       c.save(); rrect(c, tx0, ty0, tw, th, 6); c.clip();
@@ -137,9 +149,9 @@
         c.fillStyle = used ? '#c4462d' : '#18232b'; c.fillText(b.label, tx0 + 7, y - 5);
       });
       c.fillStyle = '#18232b'; c.font = '700 13px Pretendard Variable, Pretendard, sans-serif'; c.textAlign = 'center';
-      c.fillText(o.cumLabel, tx0 + tw / 2, h - 18);
-      c.fillStyle = '#6a7983'; c.font = '11px Pretendard Variable, Pretendard, sans-serif';
-      c.fillText(o.cumSub, tx0 + tw / 2, h - 4);
+      c.fillText(o.cumLabel, tx0 + tw / 2, h - 18 - subH);
+      c.fillStyle = '#6a7983'; c.font = SUB;
+      subL.forEach(function (s, i) { c.fillText(s, tx0 + tw / 2, h - 4 - subH + LH * i); });
     };
     return S;
   }

@@ -405,14 +405,14 @@
   var intro = CK.intro({
     key: 'ccrl-skewt-intro-seen',
     pages: [
-      { kicker: T('매일 오전 9시', 'Every day at 9 a.m. (KST)'), title: T('풍선이 떠오릅니다', 'A balloon goes up'),
-        text: T('전 세계 수백 곳의 고층기상관측소에서 같은 시각(협정세계시 0시와 12시)에 기상관측 풍선을 띄웁니다. 우리나라 시각으로 오전 9시와 밤 9시입니다.', 'At hundreds of upper-air stations around the world, weather balloons are launched at the same moments — 00 and 12 UTC, which is 9 a.m. and 9 p.m. in Korea.') },
-      { kicker: T('라디오존데', 'Radiosonde'), title: T('하늘의 단면을 재다', 'Measuring a slice of the sky'),
-        text: T('풍선에 매단 라디오존데가 20 km 넘게 올라가며 높이마다 <b>기온</b>과 <b>습도(이슬점)</b>, 바람을 무선으로 보내옵니다.', 'The radiosonde under the balloon climbs beyond 20 km, radioing back <b>temperature</b>, <b>humidity (dew point)</b> and wind at every height.') },
-      { kicker: T('단열선도', 'The Skew-T diagram'), title: T('기울어진 그래프 위에', 'On a slanted chart'),
-        text: T('예보관은 이 관측값을 단열선도에 그립니다. 그리고 지상의 공기덩어리를 들어 올리면 어디서 구름이 생기고, 얼마나 높이 솟을지 읽어 냅니다.', 'Forecasters plot these values on a Skew-T diagram, then imagine lifting a surface air parcel to read where cloud forms and how high it can grow.') },
+      { kicker: T('고층기상관측', 'Upper-air observation'), title: T('세계 곳곳에서 띄우는 관측 풍선', 'Weather balloons around the world'),
+        text: T('전 세계 수백 곳의 고층기상관측소에서는 주로 협정세계시(UTC) 0시와 12시에 관측 풍선을 띄웁니다. 우리나라 시각으로는 오전 9시와 오후 9시입니다.', 'Hundreds of upper-air stations around the world launch weather balloons, mainly at 00 and 12 UTC. In Korea, this is 9 a.m. and 9 p.m.') },
+      { kicker: T('라디오존데', 'Radiosonde'), title: T('높이에 따른 대기 관측', 'Observing the atmosphere by height'),
+        text: T('풍선에 매단 라디오존데는 보통 20 km 이상의 높이까지 올라가며 <b>기온</b>, <b>습도</b>, 바람 등의 관측 자료를 지상으로 보냅니다. 이슬점은 기온과 습도로 계산합니다.', 'Carried by the balloon, a radiosonde usually rises above 20 km and sends <b>temperature</b>, <b>humidity</b>, wind and other data to the ground. Dew point is calculated from temperature and humidity.') },
+      { kicker: T('단열선도', 'The Skew-T diagram'), title: T('대기 안정도와 구름의 발달', 'Atmospheric stability and cloud growth'),
+        text: T('관측한 기온과 이슬점을 단열선도에 그리면 대기의 안정도를 파악할 수 있습니다. 지상의 공기덩어리가 상승한다고 가정하면, 구름이 생기는 높이와 발달할 수 있는 높이도 추정할 수 있습니다.', 'Plotting temperature and dew point on a Skew-T diagram shows how stable the atmosphere is. By assuming that an air parcel rises from the surface, we can also estimate where cloud forms and how high it could grow.') },
       { kicker: 'CCRL Classroom', title: T('공기덩어리를 들어 올려 보세요', 'Lift an air parcel'),
-        text: T('같은 지상 기온이라도 위쪽 공기의 상태에 따라 하늘은 맑기도, 뇌우가 치기도 합니다. 관측값을 바꿔 가며 그 차이를 직접 확인해 보세요.', 'With the same surface temperature, the air above decides between clear skies and thunderstorms. Change the sounding and see for yourself.') }
+        text: T('지상 기온이 같아도 상공의 기온과 습도에 따라 맑은 날씨가 이어질 수도, 뇌우가 발달할 수도 있습니다. 관측값을 바꿔 가며 어떤 차이가 나타나는지 확인해 보세요.', 'Even with the same surface temperature, the weather may stay fair or thunderstorms may develop, depending on the temperature and humidity aloft. Change the sounding and compare the results.') }
     ],
     draw: function (c, w, h, t, dt, page) {
       if (page !== iCur) { iPrev = iCur; iCur = page; iSwitch = t; }
