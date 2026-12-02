@@ -30,14 +30,14 @@
   ];
 
   /* ---------------- state ---------------- */
-  var DEF = { pts: M.pathFromLevers({ start: 2025, nz: 2050, cdr: 0 }), start: 2025, nz: 2050, cdr: 0, nc: 1, prob: 50, year: 2050 };
+  var DEF = { pts: M.pathFromLevers({ start: 2025, nz: 2050, cdr: 0 }), kinks: [], start: 2025, nz: 2050, cdr: 0, nc: 1, prob: 50, year: 2050 };
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   var S = clone(DEF), R = null, pinned = null, active = null, modified = false;
   var saved = CK.takeState(STATE_KEY);
-  if (saved && saved.S) { S = saved.S; delete S.mode; delete S.kr; active = SCN.filter(function (x) { return x.id === saved.scn; })[0] || null; modified = !!saved.modified; }
+  if (saved && saved.S) { S = saved.S; S.kinks = S.kinks || []; delete S.mode; delete S.kr; active = SCN.filter(function (x) { return x.id === saved.scn; })[0] || null; modified = !!saved.modified; }
 
   function recompute() {
-    R = M.run(S.pts, S.nc);
+    R = M.run(S.pts, S.nc, S.kinks);
     drawEmis(); drawT(); drawStats(); syncSliders();
   }
   function userChanged() { if (active && !modified) { modified = true; renderCard(); } recompute(); }
@@ -76,7 +76,13 @@
       });
     });
   }
-  function setPt(j, v) { S.pts[j] = Math.round(clamp(v, -15, 50) * 2) / 2; userChanged(); }
+  function setPt(j, v) {
+    S.pts[j] = Math.round(clamp(v, -15, 50) * 2) / 2;
+    var lo = j ? M.PTS[j - 1] : M.Y0, hi = j < M.PTS.length - 1 ? M.PTS[j + 1] : M.Y1;   // straight lines to the neighbouring points
+    S.kinks = S.kinks.filter(function (k) { return k[0] < lo || k[0] > hi; });
+    userChanged();
+  }
+  function e1(v) { return Math.round(v * 10) / 10 || 0; }   // one decimal, never -0
   function drawEmis() {
     if (!E.line || !R) return;
     var d = '', a = 'M' + ex(M.Y0) + ',' + ey(0), n = 'M' + ex(M.Y0) + ',' + ey(0);
@@ -90,8 +96,8 @@
     M.PTS.forEach(function (yr, j) {
       var x = ex(yr), y = ey(S.pts[j]);
       E.pts[j].setAttribute('cx', x); E.pts[j].setAttribute('cy', y); E.hits[j].setAttribute('cx', x); E.hits[j].setAttribute('cy', y);
-      E.pts[j].setAttribute('aria-valuenow', S.pts[j]); E.pts[j].setAttribute('aria-valuetext', S.pts[j] + ' GtCO2');
-      E.vals[j].setAttribute('x', x); E.vals[j].setAttribute('y', y - 11); E.vals[j].textContent = S.pts[j];
+      E.pts[j].setAttribute('aria-valuenow', e1(S.pts[j])); E.pts[j].setAttribute('aria-valuetext', e1(S.pts[j]) + ' GtCO2');
+      E.vals[j].setAttribute('x', x); E.vals[j].setAttribute('y', y - 11); E.vals[j].textContent = e1(S.pts[j]);
     });
   }
 
@@ -161,8 +167,8 @@
   }
   function drawStats() {
     if (!R) return;
-    statDD.t2100.textContent = '+' + R.T2100.toFixed(1) + ' °C (' + R.T2100lo.toFixed(1) + '–' + R.T2100hi.toFixed(1) + ')';
-    statDD.peak.textContent = '+' + R.peak.toFixed(1) + ' °C (' + R.peakY + ')';
+    statDD.t2100.innerHTML = '<span class="cb-val">+' + R.T2100.toFixed(1) + ' °C</span> <span class="cb-rng">(' + R.T2100lo.toFixed(1) + '–' + R.T2100hi.toFixed(1) + ')</span>';
+    statDD.peak.innerHTML = '<span class="cb-val">+' + R.peak.toFixed(1) + ' °C</span> <span class="cb-rng">(' + R.peakY + ')</span>';
     var ex15 = M.exhaust(R, 1.5, S.prob);
     statDD.ex15.textContent = ex15 ? T(ex15 + '년', String(ex15)) : T('남음', 'not used up');
     statDD.cum.textContent = Math.round(R.total) + ' GtCO₂';
@@ -186,7 +192,7 @@
         S[L.k] = v;
         if (L.k === 'nc') { userChanged(); return; }
         if (S.nz < S.start + 3) S.nz = Math.min(2100, S.start + 3);
-        S.pts = M.pathFromLevers(S); userChanged();
+        S.pts = M.pathFromLevers(S); S.kinks = M.kinksFromLevers(S); userChanged();
       }));
     });
   }
@@ -209,7 +215,7 @@
   function runScenario(sc) {
     active = sc; modified = false;
     S.start = sc.lev.start; S.nz = sc.lev.nz; S.cdr = sc.lev.cdr; S.nc = sc.lev.nc;
-    S.pts = sc.pts ? sc.pts.slice() : M.pathFromLevers(S);
+    S.pts = sc.pts ? sc.pts.slice() : M.pathFromLevers(S); S.kinks = sc.pts ? [] : M.kinksFromLevers(S);
     setPressed(); renderCard(); recompute();
     startPlay();
   }
@@ -253,15 +259,16 @@
     var t = {
       inputs: [T('배출 경로', 'Emission pathway'), [T('세계 CO₂ 배출이 2025년부터 2100년까지 어떻게 변할지 정합니다. 그래프의 점을 끌거나 아래 슬라이더로 경로를 만들 수 있습니다.', 'Set how global CO₂ emissions change from 2025 to 2100. Drag the points or use the sliders below.')]],
       emis: [T('세계 CO₂ 배출량', 'Global CO₂ emissions'), [T('화석연료와 토지이용을 합친 세계 CO₂ 배출량입니다. 2025년 값은 약 <b>42 GtCO₂</b>(420억 톤)입니다. 0 아래는 대기에서 CO₂를 제거하는 <b>음의 배출</b>입니다.', 'Total global CO₂ from fossil fuels and land use. 2025: about <b>42 GtCO₂</b>. Below zero means <b>negative emissions</b> (CO₂ removed from the air).'),
-        T('점은 2030·2040·2050·2060·2080·2100년 값이며 그 사이는 직선으로 잇습니다. 방향키로 0.5씩(Shift: 5) 조절할 수 있습니다.', 'Points are 2030, 2040, 2050, 2060, 2080 and 2100, joined by straight lines. Arrow keys move them by 0.5 (Shift: 5).')]],
+        T('점은 2030·2040·2050·2060·2080·2100년의 값입니다. 슬라이더로 만든 경로는 점이 없는 연도에서도 기울기가 바뀔 수 있습니다. 점을 옮기면 양옆의 점까지 직선으로 이어집니다. 방향키로 0.5씩(Shift: 5씩) 조절할 수도 있습니다.', 'The points show emissions in 2030, 2040, 2050, 2060, 2080 and 2100. A pathway made with the sliders can also change slope between points. When you move a point, straight lines join it to the points on either side. Arrow keys move it by 0.5 (Shift: 5).')]],
       levers: [T('조절 장치', 'Controls'), [T('앞의 세 슬라이더는 배출 경로를 자동으로 그립니다: 감축 시작 연도까지 지금 수준을 유지하고, 순배출 0 연도까지 직선으로 줄인 뒤, 그 후 CO₂ 제거량만큼 음의 배출을 합니다.', 'The first three sliders draw the pathway: emissions stay at today’s level until cuts begin, fall in a straight line to net zero, then go negative by the CO₂ removal amount.')]],
       lev_start: [T('감축 시작 연도', 'Cuts begin'), [T('이 해까지는 지금(42 GtCO₂/년) 수준으로 배출합니다.', 'Emissions stay at today’s 42 GtCO₂ per year until this year.')]],
       lev_nz: [T('순배출 0 연도', 'Net-zero year'), [T('배출량과 흡수·제거량이 같아져 <b>순배출이 0</b>이 되는 해입니다. 이때부터 누적 배출이 늘지 않아 기온 상승이 거의 멈춥니다.', 'The year emissions and removals balance (<b>net zero</b>). From then on cumulative emissions stop growing and warming nearly stops.')]],
       lev_cdr: [T('CO₂ 제거', 'CO₂ removal'), [T('순배출 0 이후 대기에서 매년 제거하는 CO₂ 양입니다(조림, 직접공기포집 등). 10년에 걸쳐 이 값까지 늘어납니다. 대규모 제거는 아직 실현되지 않은 기술입니다.', 'CO₂ removed from the air each year after net zero (forests, direct air capture…), ramping up over ten years. Removal at this scale does not exist yet.')]],
       lev_nc: [T('비CO₂ 감축', 'Non-CO₂ cuts'), [T('메탄(CH₄)·아산화질소(N₂O) 등 CO₂ 외 온실가스를 얼마나 줄이는지입니다. 탄소예산은 “중간” 감축을 가정하고 계산되었습니다. 약하면 같은 CO₂로도 약 0.1 °C 더, 강하면 약 0.06 °C 덜 오릅니다(교육용 근사).', 'How strongly methane, nitrous oxide and other non-CO₂ gases are cut. The budgets assume “medium” cuts; weak adds about 0.1 °C, strong removes about 0.06 °C for the same CO₂ (teaching approximation).')]],
       lev_prob: [T('예산 확률', 'Budget likelihood'), [T('목표 기온을 넘지 않을 확률입니다. 확률을 높게 잡을수록 남은 예산이 작아집니다. 욕조 눈금과 “예산 소진” 연도에 쓰입니다.', 'The chance of staying below the target. A higher likelihood means a smaller budget. Used for the bathtub marks and the “budget used up” year.'), tbl]],
-      results: [T('결과', 'Results'), [T('기온은 <b>누적 CO₂ 배출량에 비례</b>한다는 관계(TCRE)로 계산합니다. IGCC 2025의 탄소예산 표를 정확히 재현하도록 맞춘 교육용 모델이며, 기후 전망이 아닙니다.', 'Warming is computed from the <b>proportionality to cumulative CO₂</b> (TCRE), tuned to reproduce the IGCC 2025 budget table exactly. A teaching model, not a climate projection.'),
-        T('괄호 안 범위는 TCRE 불확실성(17–83% 범위)입니다.', 'Ranges show TCRE uncertainty (17–83%).')]],
+      results: [T('결과', 'Results'), [T('CO₂로 인한 기온 상승이 <b>누적 CO₂ 배출량에 거의 비례</b>한다는 점을 이용해 계산합니다. 계산식은 IGCC 2025 탄소예산 표의 1.5 °C와 2.0 °C 값에 맞췄습니다. 50% 확률에서는 1,000 GtCO₂당 약 0.54 °C 오릅니다. 이는 예산표에서 구한 값으로, CO₂만의 영향을 나타내는 TCRE와는 다릅니다.', 'The calculation uses the fact that CO₂-induced warming is <b>nearly proportional to cumulative CO₂ emissions</b>. It is fitted to the 1.5 and 2.0 °C values in the IGCC 2025 carbon budget table. At 50% likelihood, warming rises by about 0.54 °C per 1,000 GtCO₂. This value comes from the budget table and differs from the TCRE, which describes the effect of CO₂ alone.'),
+        T('1.6 °C와 1.7 °C에서는 예산표와 약 0.01 °C 이내의 차이가 있습니다. 또한 2025년의 1.37 °C에서 이어지도록 2050년까지 값을 조정하므로, 그 전에는 차이가 더 클 수 있습니다. 2 °C를 넘는 결과는 같은 식을 연장해 계산합니다. 교육용 모델이며, 기후 전망이 아닙니다.', 'At 1.6 and 1.7 °C, results differ from the table by no more than about 0.01 °C. Values are also adjusted until 2050 so that they continue from 1.37 °C in 2025, so differences can be larger before then. Results above 2 °C extend the same line. This is a teaching model, not a climate projection.'),
+        T('괄호 안의 범위는 예산표의 17%와 83% 확률 값으로 계산하며, TCRE의 불확실성을 나타냅니다. 비CO₂ 배출 등 다른 불확실성은 포함하지 않습니다.', 'The range in brackets is calculated from the 17% and 83% values in the budget table and shows uncertainty in TCRE. It does not include other uncertainties, such as non-CO₂ emissions.')]],
       stat_t2100: [T('2100년 기온 상승', 'Warming in 2100'), [T('1850–1900년 대비 2100년의 지구 기온 상승입니다(중앙값, 괄호는 범위).', 'Global warming in 2100 relative to 1850–1900 (central value, range in brackets).')]],
       stat_peak: [T('최고 기온', 'Peak warming'), [T('2025–2100년 중 가장 높은 기온과 그 연도입니다. 순배출 0에 도달하면 그 무렵이 최고점이 됩니다.', 'The highest warming between 2025 and 2100 and its year; it peaks around net zero.')]],
       stat_ex15: [T('1.5 °C 예산 소진', '1.5 °C budget used up'), [T('2026년부터의 누적 배출이 1.5 °C 예산(' + S.prob + '% 확률: <b>' + M.RCB[S.prob][1.5] + ' GtCO₂</b>)을 넘는 해입니다.', 'The year cumulative emissions since 2026 exceed the 1.5 °C budget (' + S.prob + '%: <b>' + M.RCB[S.prob][1.5] + ' GtCO₂</b>).')]],
@@ -272,7 +279,7 @@
       tchart: [T('지구 기온 상승', 'Global warming'), [T('회색 선은 Berkeley Earth 관측(1850–2024), 붉은 선은 선택한 경로의 기온(중앙값), 옅은 띠는 불확실성 범위입니다.', 'Grey: observed (Berkeley Earth, 1850–2024). Red: warming for the selected pathway (central). Shaded: uncertainty range.'),
         T('그래프를 끌거나 방향키로 <b>보고 있는 연도</b>를 바꾸면 서울 풍경과 욕조가 그 해 상태로 바뀝니다. 2025년 출발값은 인간 활동에 의한 온난화 1.37 °C입니다.', 'Drag the chart or use the arrow keys to change the <b>year shown</b>; the scene and bathtub follow. The 2025 start is the human-induced warming of 1.37 °C.')]],
     };
-    var v = t[key]; if (v && (key === 'lev_prob' || key === 'scene')) v.wide = true;
+    var v = t[key]; if (v && (key === 'lev_prob' || key === 'scene' || key === 'results')) v.wide = true;
     return v;
   }
 

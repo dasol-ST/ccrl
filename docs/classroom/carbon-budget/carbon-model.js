@@ -1,7 +1,7 @@
 /* CCRL Classroom — carbon budget simulator: model (no DOM).
- * Warming follows cumulative CO2 (TCRE). Calibrated so that the remaining carbon budgets of
- * Forster et al. (2026), Indicators of Global Climate Change 2025, Table 8 (from the start of 2026)
- * are reproduced exactly: T(peak) = T0_p + s_p * cumulative CO2 since 2026, for avoidance
+ * Warming follows cumulative CO2. Each line is fitted to the 1.5 and 2.0 °C remaining carbon budgets of
+ * Forster et al. (2026), Indicators of Global Climate Change 2025, Table 8 (from the start of 2026); the
+ * slope is an effective one, not the CO2-only TCRE. Once the ramp ends in 2050: T(peak) = T0_p + s_p * cumulative CO2 since 2026, for avoidance
  * probability p, with medium non-CO2 mitigation. Teaching model, not a climate projection. */
 (function (root) {
   'use strict';
@@ -31,13 +31,21 @@
     PTS.forEach(function (y) { out.push(emitLever(o, y)); });
     return out;
   }
+  // years where a slider pathway bends between the editable points, as [year, emissions]
+  function kinksFromLevers(o) {
+    var ys = [o.start, o.nz]; if (o.cdr > 0) ys.push(o.nz + 10);
+    return ys.filter(function (y, i) { return y > Y0 && y < Y1 && PTS.indexOf(y) < 0 && ys.indexOf(y) === i; })
+      .map(function (y) { return [y, emitLever(o, y)]; });
+  }
   function emitLever(o, y) {
     if (y <= o.start) return E2025;
     if (y <= o.nz) return E2025 * (1 - (y - o.start) / Math.max(1, o.nz - o.start));
     return -o.cdr * Math.min(1, (y - o.nz) / 10);
   }
-  function annual(points) {             // yearly series 2025..2100 by linear interpolation of points
-    var xs = [Y0].concat(PTS), ys = [E2025].concat(points), e = [];
+  function annual(points, kinks) {      // yearly series 2025..2100 by linear interpolation of points and kinks
+    var nodes = [[Y0, E2025]].concat(PTS.map(function (y, i) { return [y, points[i]]; }), kinks || []);
+    nodes.sort(function (a, b) { return a[0] - b[0]; });
+    var xs = nodes.map(function (n) { return n[0]; }), ys = nodes.map(function (n) { return n[1]; }), e = [];
     for (var y = Y0; y <= Y1; y++) {
       var i = 1; while (i < xs.length - 1 && xs[i] < y) i++;
       var f = (y - xs[i - 1]) / (xs[i] - xs[i - 1]);
@@ -45,8 +53,8 @@
     }
     return e;
   }
-  function run(points, nonco2) {
-    var e = annual(points), cum = [], T = { 17: [], 50: [], 83: [] }, c = 0, years = [];
+  function run(points, nonco2, kinks) {
+    var e = annual(points, kinks), cum = [], T = { 17: [], 50: [], 83: [] }, c = 0, years = [];
     var dN = NONCO2[nonco2 == null ? 1 : nonco2];
     for (var k = 0; k < e.length; k++) {
       var y = Y0 + k; years.push(y);
@@ -69,6 +77,6 @@
     return null;
   }
   root.CarbonModel = { Y0: Y0, Y1: Y1, E2025: E2025, T2025: T2025, RCB: RCB, FIT: FIT, PTS: PTS, NONCO2: NONCO2,
-    pathFromLevers: pathFromLevers, annual: annual, run: run, exhaust: exhaust };
+    pathFromLevers: pathFromLevers, kinksFromLevers: kinksFromLevers, annual: annual, run: run, exhaust: exhaust };
   if (typeof module !== 'undefined') module.exports = root.CarbonModel;
 })(this);
